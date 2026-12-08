@@ -7,15 +7,15 @@
                                      ╚═╝  ╚═╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝
                                                  
 
-# AUDR — Asymmetric First-Passage Opportunity Detector
+# AUDR — Adapative Uncertainty-aware Decision and Risk Model
 
-AUDR is **not** a price predictor.
+AUDR is **not** a price predictor. It's an Asymmetric First-Passage Opportunity Detector.
 
 It is a **first-passage problem** detector that scans every minute of market data and answers a single, narrow question:
 
 > Right now, does the current state of the market look like past states where an *asymmetric* barrier pair (up +1% / down –2%) was resolved in our favour more often than chance?
 
-If the answer is yes, we have a high-certainty entry opportunity. If not, we do nothing.
+If the answer is yes, we have a high-certainty entry opportunity. If not, we do nothing (**AVOIDANCE**)
 
 ## The Core Insight
 
