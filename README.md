@@ -7,7 +7,7 @@
                                      ╚═╝  ╚═╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝
                                                  
 
-# AUDR — Adapative Uncertainty-aware Decision and Risk Model
+# AUDR : Adapative Uncertainty-aware Decision and Risk Model
 
 AUDR is **not** a price predictor. It's an Asymmetric First-Passage Opportunity Detector.
 
