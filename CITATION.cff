@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use AUDR in academic work, please cite it as below."
+title: "AUDR: Adaptive Uncertainty-aware Decision and Risk Model"
+abstract: >-
+  An asymmetric first-passage opportunity detector for crypto minute bars.
+  AUDR does not forecast price. It detects minutes whose local historical
+  neighbourhood indicates that an asymmetric barrier race (+1% / -2%) is
+  unusually likely to be won by the closer barrier. The pipeline combines
+  causal lag features, multi-horizon rolling-anchor sigmoid embeddings with
+  temperature smoothing, cross-feature quantile condensation, and two
+  competing decision heads (FAISS retrieval and MLP regression).
+type: software
+authors:
+  - family-names: "Anurag"
+    given-names: "Abhinav"
+license: Apache-2.0
+version: 0.1.0
+date-released: "2026-12-10"
+keywords:
+  - first-passage time
+  - asymmetric barriers
+  - crypto
+  - quantitative research
+  - similarity retrieval
+  - FAISS
+  - embeddings
+  - non-parametric
+repository-code: "https://github.com/abhinav70291/AUDR"
