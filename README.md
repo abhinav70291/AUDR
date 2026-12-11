@@ -82,14 +82,9 @@ refuses to do that. It reduces the problem to pure **detection**:
    first, $X_\tau = b$ or $X_\tau = a$. In discrete form this is the classic
    **gambler's ruin** problem: a random walk between two absorbing boundaries.
    For a driftless martingale, optional stopping gives the hitting probability
-   directly:
-
-   $$
-   P(\mathrm{upper-first}) = \frac{X_0 - a}{b - a}
-   $$
-
-   For barriers at `+1% / −2%` the distances are 1 and 2, so
-   $P(\mathrm{upper-first}) = 2/3 \approx 66.7%$: the theoretical first-passage
+   directly: $P(\mathrm{upper-first}) = \frac{X_0 - a}{b - a}$. For barriers at
+   `+1% / −2%` the distances are 1 and 2, so
+   $P(\mathrm{upper-first}) = 2/3 \approx 66.7\%$: the theoretical first-passage
    probability, not an empirical estimate.
 3. Because the barriers are asymmetric: the upside target is half the size of the
    downside risk: the unconditional probability of hitting the upper barrier first
