@@ -134,13 +134,17 @@ flowchart LR
 The formulas:
 
 $$
-\mu_{w,d}(t) = \frac{1}{w}\sum_{i=t-w}^{t} x_{i,d}
+\mu_{w,d}(t) = \frac{1}{w}\sum_{i=t-w}^{t-1} x_{i,d}
 \qquad
-\sigma_{w,d}(t) = \sqrt{\frac{1}{w}\sum_{i=t-w}^{t} x_{i,d}^2 - \mu_{w,d}(t)^2}
+\sigma_{w,d}(t) = \sqrt{\frac{1}{w}\sum_{i=t-w}^{t-1} x_{i,d}^2 - \mu_{w,d}(t)^2}
 $$
 
+The window is `[t-w, t-1]` — `w` terms, ending at the previous minute. The current
+value `x_t` is deliberately excluded from its own baseline, so the deviation
+`x_t - mu` is measured against history only.
+
 $$
-s_{w,d}(t) = \operatorname{sigmoid}\!\left(\operatorname{clamp}\!\left(\frac{x_{t,d} - \mu_{w,d}(t)}{T_{w,d}(t)},\ -20,\ +20\right)\right)
+s_{w,d}(t) = \mathrm{sigmoid}\left(\mathrm{clamp}\left(\frac{x_{t,d} - \mu_{w,d}(t)}{T_{w,d}(t)},\ -20,\ +20\right)\right)
 $$
 
 ### Why prefix sums matter
@@ -306,8 +310,8 @@ percentile. The left-hand version would describe a single feature's history — 
 opposite of what is wanted.
 
 $$
-e_{w,p}(t) = \operatorname{Quantile}_{p}\Big(\big\{s_{w,d}(t)\big\}_{d=1}^{D}\Big),
-\qquad p \in \text{PERCENTILES}
+e_{w,p}(t) = \mathrm{Quantile}_{p}\left(s_{w,1}(t), \ldots, s_{w,D}(t)\right),
+\qquad p \in \mathrm{PERCENTILES}
 $$
 
 ### Why the upper tail
@@ -342,7 +346,7 @@ flowchart LR
 ```
 
 $$
-z(t) = \big[\, e_{w_1,\cdot}(t) \;\|\; e_{w_2,\cdot}(t) \;\|\; \cdots \;\|\; e_{w_K,\cdot}(t) \,\big]
+z(t) = \left[\ e_{w_1,\cdot}(t) \quad \Vert \quad e_{w_2,\cdot}(t) \quad \Vert \quad \cdots \quad \Vert \quad e_{w_K,\cdot}(t)\ \right]
 $$
 
 ### What the final vector means
@@ -351,7 +355,9 @@ Each coordinate answers: *"how extreme is the upper tail of this feature set,
 measured against the last `w` minutes?"*
 
 Stacking `K` anchors gives a **multi-horizon profile** — the same minute described
-simultaneously against a 6-hour, a 2-day and a 45-day memory.
+simultaneously against several lookback horizons at once. The diagram below uses
+illustrative horizons; the actual grids are `0.25 → 7` days (BTC), `0.25 → 45` days
+(ETH), and geometric grids up to 45–60 days (SOL).
 
 ```mermaid
 flowchart TB

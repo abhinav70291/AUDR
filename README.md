@@ -166,7 +166,7 @@ The sigmoid matrix for one anchor is `n × 117` — too wide and highly redundan
 is condensed by taking **quantiles across the 117 features**, not across time:
 
 $$
-e_{w,p}(t) = \mathrm{Quantile}_{p}\left(\left\{s_{w,d}(t)\right\}_{d=1}^{D}\right),
+e_{w,p}(t) = \mathrm{Quantile}_{p}\left(s_{w,1}(t), \ldots, s_{w,D}(t)\right),
 \qquad p \in \mathrm{PERCENTILES}
 $$
 
@@ -180,11 +180,12 @@ the tail, not the median.
 ### 4. Stacking
 
 Each anchor contributes `P` numbers. Concatenating across `K` anchors gives a
-**multi-horizon profile** — the same minute described simultaneously against a
-6-hour, a 2-day and a 45-day memory.
+**multi-horizon profile** — the same minute described simultaneously against several
+lookback horizons at once. The exact horizons differ per notebook: BTC uses
+`0.25 → 7` days, ETH `0.25 → 45` days, SOL a geometric grid up to 45–60 days.
 
 $$
-z(t) = \big[\, e_{w_1,\cdot}(t) \;\|\; \cdots \;\|\; e_{w_K,\cdot}(t) \,\big] \in \mathbb{R}^{K \cdot P}
+z(t) = \left[\ e_{w_1,\cdot}(t) \quad \Vert \quad \cdots \quad \Vert \quad e_{w_K,\cdot}(t)\ \right] \in \mathbb{R}^{K \cdot P}
 $$
 
 Two minutes are "similar" if their extremeness profiles are similar **at every
