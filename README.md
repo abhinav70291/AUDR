@@ -47,6 +47,14 @@ It scans every minute of market data and answers one narrow question:
 If yes, there is a candidate entry. If not, the system does nothing: **avoidance**
 is the default state, not a failure mode.
 
+**Where to start.** For a bird's-eye view of the whole pipeline, read two
+notebooks: `BTCUSDT _up_2% _down_-4%.ipynb` for the FAISS retrieval path on its
+own (it has no MLP section, so the embedding → bank → retrieval flow is
+uncluttered), and `SOLUSDT _up_1% _down_-2%.ipynb` for both heads together
+(FAISS retrieval and MLP regression on the same embedding). Together they cover
+every stage: features, targets, embeddings, both decision heads, and the
+threshold sweep.
+
 ---
 
 ## Contents
@@ -434,8 +442,14 @@ data → features → labels → embeddings → decision heads → threshold swe
 evaluation.
 
 **Data.** Spot-market 1-minute klines (candlesticks): OHLCV + taker flow,
-2025-05-20 → 2026-10-22 (~520 days, ~586k training rows), sourced from the
-Kaggle dataset `abhinav70291/aurdr-datasets`.
+2025-05-20 → 2026-10-22 (~520 days, ~586k training rows). The dataset is
+public on Kaggle:
+[`abhinav70291/aurdr-datasets`](https://www.kaggle.com/datasets/abhinav70291/aurdr-datasets).
+It contains one CSV per symbol (`BTCUSDT_1m.csv`, `ETHUSDT_1m.csv`,
+`SOLUSDT_1m.csv`, plus `BNBUSDT_1m.csv`, `BTCUSDC_1m.csv`, `XRPUSDT_1m.csv`
+for future pairs). Each notebook reads its symbol's file from
+`/kaggle/input/datasets/abhinav70291/aurdr-datasets/`; to run locally, download
+the CSVs and point the path at your local copy.
 
 **Split.** Fixed, time-ordered, no shuffling:
 

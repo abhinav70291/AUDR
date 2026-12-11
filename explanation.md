@@ -421,7 +421,10 @@ flowchart TB
 | `SOLUSDT _up_2% _down_-4%.ipynb` | SOLUSDT | +2.0% | -4.0% | 1:2 | MLP + FAISS |
 
 Data: 1-minute OHLCV + taker flow, 2025-05-20 to 2026-10-22 (~520 days, ~586k
-train rows).
+train rows). Public dataset:
+[`abhinav70291/aurdr-datasets`](https://www.kaggle.com/datasets/abhinav70291/aurdr-datasets)
+(one CSV per symbol; notebooks read from
+`/kaggle/input/datasets/abhinav70291/aurdr-datasets/`).
 
 Target creation: for each minute, barrier levels are set relative to that
 minute's close (`close × (1 + up/100)` and `close × (1 + down/100)`), then the
