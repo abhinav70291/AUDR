@@ -28,6 +28,17 @@ stop-loss race was won by the closer barrier, and stays out otherwise. The
 notebooks are the research record; the embedding and retrieval machinery is
 the part that transfers to a live automated trading system.
 
+**Dataset.** All experiments run on one public dataset:
+[`abhinav70291/aurdr-datasets`](https://www.kaggle.com/datasets/abhinav70291/aurdr-datasets)
+on Kaggle. It holds spot-market 1-minute klines (OHLCV + taker flow,
+2025-05-20 → 2026-10-22) as one CSV per symbol: `BTCUSDT_1m.csv`,
+`ETHUSDT_1m.csv`, `SOLUSDT_1m.csv` (used here), plus `BNBUSDT_1m.csv`,
+`BTCUSDC_1m.csv`, `XRPUSDT_1m.csv` for future pairs. Every notebook reads its
+symbol's file from `/kaggle/input/datasets/abhinav70291/aurdr-datasets/`; to
+run locally, download the CSVs and point the path at your local copy. The
+experiments in this repository are exactly the notebooks below, run against
+that dataset: nothing else is required to reproduce them.
+
 ![Python](https://img.shields.io/badge/python-3.13-blue)
 ![Format](https://img.shields.io/badge/format-Jupyter-orange)
 ![Status](https://img.shields.io/badge/status-research-lightgrey)
@@ -442,14 +453,9 @@ data → features → labels → embeddings → decision heads → threshold swe
 evaluation.
 
 **Data.** Spot-market 1-minute klines (candlesticks): OHLCV + taker flow,
-2025-05-20 → 2026-10-22 (~520 days, ~586k training rows). The dataset is
-public on Kaggle:
-[`abhinav70291/aurdr-datasets`](https://www.kaggle.com/datasets/abhinav70291/aurdr-datasets).
-It contains one CSV per symbol (`BTCUSDT_1m.csv`, `ETHUSDT_1m.csv`,
-`SOLUSDT_1m.csv`, plus `BNBUSDT_1m.csv`, `BTCUSDC_1m.csv`, `XRPUSDT_1m.csv`
-for future pairs). Each notebook reads its symbol's file from
-`/kaggle/input/datasets/abhinav70291/aurdr-datasets/`; to run locally, download
-the CSVs and point the path at your local copy.
+2025-05-20 → 2026-10-22 (~520 days, ~586k training rows). Public dataset:
+[`abhinav70291/aurdr-datasets`](https://www.kaggle.com/datasets/abhinav70291/aurdr-datasets)
+(see the Dataset note at the top of this README).
 
 **Split.** Fixed, time-ordered, no shuffling:
 
@@ -526,6 +532,10 @@ expensive.
 
 **Contact:** open an issue on this repository, or reach me via
 [GitHub](https://github.com/abhinav70291).
+
+If this research saved you time and you would like to support it, there is a
+tip jar: [buymeacoffee.com/abhinav.aidev](https://buymeacoffee.com/abhinav.aidev).
+No obligation: the code stays Apache-2.0 either way.
 
 ---
 
