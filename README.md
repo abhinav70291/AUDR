@@ -125,7 +125,7 @@ For each anchor window `w` (a lookback in minutes) and each feature `d`, compute
 rolling mean and standard deviation, then squash the deviation through a sigmoid:
 
 $$
-s_{w,d}(t) = \operatorname{sigmoid}\!\left(\operatorname{clamp}\!\left(\frac{x_{t,d} - \mu_{w,d}(t)}{T_{w,d}(t)},\ -20,\ +20\right)\right)
+s_{w,d}(t) = \mathrm{sigmoid}\left(\mathrm{clamp}\left(\frac{x_{t,d} - \mu_{w,d}(t)}{T_{w,d}(t)},\ -20,\ +20\right)\right)
 $$
 
 Rolling moments are computed with **prefix sums** — two `cumsum` passes per feature
@@ -166,8 +166,8 @@ The sigmoid matrix for one anchor is `n × 117` — too wide and highly redundan
 is condensed by taking **quantiles across the 117 features**, not across time:
 
 $$
-e_{w,p}(t) = \operatorname{Quantile}_{p}\Big(\big\{s_{w,d}(t)\big\}_{d=1}^{D}\Big),
-\qquad p \in \text{PERCENTILES}
+e_{w,p}(t) = \mathrm{Quantile}_{p}\left(\left\{s_{w,d}(t)\right\}_{d=1}^{D}\right),
+\qquad p \in \mathrm{PERCENTILES}
 $$
 
 This is literally `torch.quantile(batch, q, dim=1)` — `dim=1` is the feature axis.
