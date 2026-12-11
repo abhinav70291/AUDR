@@ -1,4 +1,4 @@
-# AUDR — Explanation
+# AUDR: Explanation
 
 > Companion document to `README.md`. Focus: **how the embedding is built**, with
 > diagrams. Everything else from the research pass is retained at the end.
@@ -8,7 +8,7 @@
 ## 0. The one-sentence version
 
 > Take 117 causal lag features. For each of `K` lookback horizons, ask *"how
-> extreme is each feature right now, relative to its own recent history?"* —
+> extreme is each feature right now, relative to its own recent history?"* :
 > squash that into a sigmoid. Then collapse the 117 answers into `P` quantiles.
 > Stack the `K` horizons. That is the embedding.
 
@@ -39,7 +39,7 @@ flowchart LR
 
 ---
 
-## 2. Stage 1 — Causal lag features
+## 2. Stage 1: Causal lag features
 
 Nine raw columns. Each gets 12 lags at `k = 1, 6, 11, ... 56` minutes.
 
@@ -63,10 +63,10 @@ leakage. First 56 rows dropped.
 
 ---
 
-## 3. Stage 2 — Rolling anchors
+## 3. Stage 2: Rolling anchors
 
 An **anchor** is a lookback window `w`, measured in minutes, that ends at the
-current minute `t`. The notebook uses several anchors at once — short ones
+current minute `t`. The notebook uses several anchors at once: short ones
 capture fast regime shifts, long ones capture slow ones.
 
 ```mermaid
@@ -88,7 +88,7 @@ flowchart TB
     S --> OUT["117 sigmoid values<br/>per anchor"]
 ```
 
-The anchors **nest** — every one ends at the same `t`, they only differ in how
+The anchors **nest**: every one ends at the same `t`, they only differ in how
 far back they start.
 
 ```mermaid
@@ -113,7 +113,7 @@ information decays fastest.
 
 ---
 
-## 4. Stage 3 — The rolling sigmoid
+## 4. Stage 3: The rolling sigmoid
 
 For each anchor `w` and each feature `d`, compute the rolling mean and std, then
 squash the deviation through a sigmoid.
@@ -139,7 +139,7 @@ $$
 \sigma_{w,d}(t) = \sqrt{\frac{1}{w}\sum_{i=t-w}^{t-1} x_{i,d}^2 - \mu_{w,d}(t)^2}
 $$
 
-The window is `[t-w, t-1]` — `w` terms, ending at the previous minute. The current
+The window is `[t-w, t-1]`: `w` terms, ending at the previous minute. The current
 value `x_t` is deliberately excluded from its own baseline, so the deviation
 `x_t - mu` is measured against history only.
 
@@ -150,7 +150,7 @@ $$
 ### Why prefix sums matter
 
 Naively, each anchor costs `O(n * w * D)`. With two `cumsum` passes per feature
-chunk, every anchor costs `O(n * D)` — the window length drops out entirely.
+chunk, every anchor costs `O(n * D)`: the window length drops out entirely.
 
 ```mermaid
 flowchart LR
@@ -170,13 +170,13 @@ Implementation details:
 
 ---
 
-## 5. Stage 4 — Temperature smoothness
+## 5. Stage 4: Temperature smoothness
 
 The temperature is **not a constant**. It is the anchor's own rolling standard
 deviation, scaled by a tunable `tau`:
 
 $$
-T_{w,d}(t) = \max\big(\tau \cdot \sigma_{w,d}(t),\ \varepsilon\big),
+T_{w,d}(t) = \max\left(\tau \cdot \sigma_{w,d}(t),\ \varepsilon\right),
 \qquad \varepsilon = 10^{-6}
 $$
 
@@ -241,11 +241,11 @@ overflow `exp`.
 
 ---
 
-## 6. Stage 5 — Vector condensation
+## 6. Stage 5: Vector condensation
 
 This is the step that is easy to misread.
 
-The sigmoid matrix for one anchor is `n x 117` — 117 numbers per minute. That is
+The sigmoid matrix for one anchor is `n x 117`: 117 numbers per minute. That is
 too wide and highly redundant. It is condensed by taking **quantiles across the
 117 features**, not across time.
 
@@ -275,7 +275,7 @@ flowchart TB
     Q95 --> P
 ```
 
-The operation is literally `torch.quantile(batch, q, dim=1)` — `dim=1` is the
+The operation is literally `torch.quantile(batch, q, dim=1)`: `dim=1` is the
 feature axis.
 
 ### The most common misread
@@ -306,7 +306,7 @@ flowchart TB
 ```
 
 The right-hand version is what the code does. One minute in, one number out, per
-percentile. The left-hand version would describe a single feature's history — the
+percentile. The left-hand version would describe a single feature's history: the
 opposite of what is wanted.
 
 $$
@@ -317,7 +317,7 @@ $$
 ### Why the upper tail
 
 `PERCENTILES = range(75, 105, 10)` gives Q75, Q85, Q95. The signal of interest is
-*"how many features are unusually stretched"* — that lives in the tail, not the
+*"how many features are unusually stretched"*: that lives in the tail, not the
 median. A median of 0.5 tells you nothing; a Q95 of 0.98 tells you the top of the
 cross-section is pinned.
 
@@ -327,11 +327,11 @@ cross-section is pinned.
 > relative to its own recent history."
 
 That is a single number describing the *shape* of the cross-sectional extremeness
-distribution — not any individual feature.
+distribution: not any individual feature.
 
 ---
 
-## 7. Stage 6 — Stacking the anchors
+## 7. Stage 6: Stacking the anchors
 
 Each anchor contributes `P` numbers. Concatenate across `K` anchors.
 
@@ -354,7 +354,7 @@ $$
 Each coordinate answers: *"how extreme is the upper tail of this feature set,
 measured against the last `w` minutes?"*
 
-Stacking `K` anchors gives a **multi-horizon profile** — the same minute described
+Stacking `K` anchors gives a **multi-horizon profile**: the same minute described
 simultaneously against several lookback horizons at once. The diagram below uses
 illustrative horizons; the actual grids are `0.25 → 7` days (BTC), `0.25 → 45` days
 (ETH), and geometric grids up to 45–60 days (SOL).
@@ -411,7 +411,7 @@ flowchart TB
 ## 9. Notebook inventory
 
 | Notebook | Symbol | Up | Down | Ratio | Heads |
-|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|
 | `BTCUSDT _up_0.5% _down_-1%.ipynb` | BTCUSDT | +0.5% | -1.0% | 1:2 | MLP + FAISS |
 | `BTCUSDT _up_1% _down_-2%.ipynb` | BTCUSDT | +1.0% | -2.0% | 1:2 | FAISS only |
 | `BTCUSDT _up_2% _down_-4%.ipynb` | BTCUSDT | +2.0% | -4.0% | 1:2 | FAISS only |
@@ -435,41 +435,47 @@ The 43,200-row trim removes minutes whose 30-day lookahead has not resolved yet.
 
 ---
 
-## 10. Results — FAISS vs MLP
+## 10. Results: FAISS vs MLP
 
 Operating point: **validation coverage ~20%**, the common comparable point.
 Test metrics are out-of-sample.
 
-| Notebook | FAISS test prec | FAISS test cov | MLP test prec | MLP test cov | Winner |
+Coverage is the share of test minutes the detector acts on: `coverage = trades
+taken / total test minutes`. The test split has 116,640 minutes, so a coverage
+of 0.20 means roughly 23,300 trades.
+
+| Notebook | FAISS test prec | FAISS test cov | FAISS trades | MLP test prec | MLP test cov | MLP trades | Winner |
 |---|---|---|---|---|---|
-| BTC 0.5 / -1 | 0.7035 | 0.1664 | **0.7800** | 0.1974 | MLP |
-| BTC 1 / -2 | 0.7388 | 0.1826 | TBD | TBD | - |
-| BTC 2 / -4 | **0.8429** | 0.1680 | TBD | TBD | - |
-| ETH 1 / -2 | 0.6385 | 0.0978 | **0.7161** | 0.4031 | MLP |
-| ETH 2 / -4 | **0.8108** | 0.0849 | 0.7884 | 0.3697 | FAISS prec / MLP cov |
-| SOL 1 / -2 | 0.7280 | 0.0740 | **0.7662** | 0.2949 | MLP |
-| SOL 2 / -4 | **0.9716** | 0.0618 | 0.7784 | 0.3012 | FAISS prec / MLP cov |
+| BTC 0.5 / -1 | 0.7035 | 0.1664 | 19,664 | **0.7800** | 0.1974 | 23,329 | MLP |
+| BTC 1 / -2 | 0.7388 | 0.1826 | 21,575 | not run | not run | not run | FAISS only |
+| BTC 2 / -4 | **0.8429** | 0.1680 | 19,845 | not run | not run | not run | FAISS only |
+| ETH 1 / -2 | 0.6385 | 0.0978 | 11,403 | **0.7161** | 0.4031 | 47,014 | MLP |
+| ETH 2 / -4 | **0.8108** | 0.0849 | 9,901 | 0.7884 | 0.3697 | 43,126 | FAISS prec / MLP cov |
+| SOL 1 / -2 | 0.7280 | 0.0740 | 8,631 | **0.7662** | 0.2949 | 34,393 | MLP |
+| SOL 2 / -4 | **0.9716** | 0.0618 | 7,210 | 0.7784 | 0.3012 | 35,132 | FAISS prec / MLP cov |
 
 Best-precision point per notebook (tightest usable threshold):
 
 | Notebook | FAISS best (prec @ cov) | MLP best (prec @ cov) |
 |---|---|---|
 | BTC 0.5 / -1 | 0.7458 @ 0.0208 | **0.8565 @ 0.0326** |
-| BTC 1 / -2 | **0.9976 @ 0.0035** | TBD |
-| BTC 2 / -4 | **0.8429 @ 0.1680** | TBD |
+| BTC 1 / -2 | **0.9976 @ 0.0035** | not run |
+| BTC 2 / -4 | **0.8429 @ 0.1680** | not run |
 | ETH 1 / -2 | 0.6541 @ 0.0061 | **0.7644 @ 0.1523** |
 | ETH 2 / -4 | **0.8959 @ 0.0068** | 0.8243 @ 0.0759 |
 | SOL 1 / -2 | 0.0000 @ 0.0046 (see gap 4) | **0.8540 @ 0.0775** |
 | SOL 2 / -4 | **1.0000 @ 0.0025** | 0.7784 @ 0.3012 |
 
 Base rate (train up-first fraction): **0.683** (BTC 0.5/1), **0.683** (ETH 1/2),
-**0.680** (ETH 2/4), **0.686** (SOL 1/2), **0.696** (SOL 2/4).
+**0.680** (ETH 2/4), **0.686** (SOL 1/2), **0.696** (SOL 2/4). The operative
+benchmark is the 66.7% break-even precision implied by the 1:2 payoff: see
+"The 66% floor" in [README.md](./README.md).
 
 ### Reading the table
 
 - **FAISS wins on precision at very low coverage.** When the neighbourhood is
   genuinely tight, retrieval is near-perfect (BTC 1/2: 0.998; SOL 2/4: 1.000).
-  But coverage collapses below 1% — not tradeable.
+  But coverage collapses below 1%: not tradeable.
 - **MLP wins on precision-at-usable-coverage.** It degrades gracefully: at 20-40%
   coverage it holds 0.72-0.79 where FAISS has already fallen to 0.64-0.73.
 - **FAISS does not generalise across regimes.** ETH 1/2: val 0.75 to test 0.64.
@@ -477,7 +483,7 @@ Base rate (train up-first fraction): **0.683** (BTC 0.5/1), **0.683** (ETH 1/2),
   a snapshot of one regime.
 - **The sub-1% barrier case is where the split shows.** The BTC 0.5/1 notebook
   carries the note: *"for thresholds where one of the barriers is sub 1%, it gets
-  harder to use FAISS, but parametric learning helps."* The table confirms it —
+  harder to use FAISS, but parametric learning helps."* The table confirms it :
   MLP beats FAISS by 7.6 pp at matched coverage.
 - **FAISS's advantage grows with barrier width.** At 2%/4% the class-1 bank is
   sparse and highly selective, so retrieval is sharp (SOL 2/4: 0.97 at 6% cov).
@@ -488,14 +494,14 @@ Base rate (train up-first fraction): **0.683** (BTC 0.5/1), **0.683** (ETH 1/2),
 
 | # | Issue | Where |
 |---|---|---|
-| 1 | BTC 1/2 and BTC 2/4 have **no MLP section** — FAISS only. Results table has TBD cells. | `BTCUSDT _up_1%`, `BTCUSDT _up_2%` |
-| 2 | BTC 0.5/1 bank mask uses `y_ratio_train < RATIO_CUTOFF`; all other notebooks use `>`. Sign inconsistency — the BTC 0.5/1 bank selects *low*-intensity rows. | `BTCUSDT _up_0.5%` cell 22 |
-| 3 | `MAX_ITER = 2` for most MLPs, producing `ConvergenceWarning`. Either intentional heavy regularisation or an unfinished sweep — needs a decision. | all MLP cells |
-| 4 | SOL 1/2 FAISS collapses to 0.00 test precision at 1-2% val distance. | `SOLUSDT _up_1%` cell 22 |
-| 5 | `TEMP_SCALE` and `PAST_DAYS` are hand-tuned per notebook, not swept. No ablation table. | all embedding cells |
-| 6 | `L2_NORM = False` in the embedding builder; normalisation applied later and inconsistently (FAISS normalises at index time, MLP uses `normalize` + `StandardScaler`). | all |
-| 7 | Test base rate not printed — only train up-first fraction. Needed to judge lift. | all |
-| 8 | `RATIO_CUTOFF` varies from 1 to 9, producing banks from 395 to 343,290 rows. Not comparable across notebooks. | all FAISS cells |
+| 1 | BTC 1/2 and BTC 2/4 have **no MLP section**: FAISS only, and FAISS alone carries those notebooks. | `BTCUSDT _up_1%`, `BTCUSDT _up_2%` |
+| 2 | BTC 0.5/1 bank mask uses `y_ratio_train < RATIO_CUTOFF`; all other notebooks use `>`. Deliberate exploration: the high-ratio bank did not generalise val → test, so the low-ratio slice was tried. Still class-1 rows. | `BTCUSDT _up_0.5%` cell 22 |
+| 3 | `MAX_ITER` is small (2–50), every MLP emits `ConvergenceWarning`. Deliberate: more iterations overfit and generalise worse. | all MLP cells |
+| 4 | SOL 1/2 FAISS collapses to 0.00 test precision at 1-2% val distance. Read as evidence, not noise: the embedding does not generalise for that pair, or the later period's regime changed drastically. Regime change is specific to the barrier pair. | `SOLUSDT _up_1%` cell 22 |
+| 5 | `TEMP_SCALE` and `PAST_DAYS` are empirical per-notebook choices, not swept. Small temperature = noisy, large = smooth; smoothing helps both FAISS and MLP until signal is smoothed away. Anchor grids are a starting setup. | all embedding cells |
+| 6 | `L2_NORM = False` in the embedding builder. Experimental: not required for the MLP, but helps when directional behaviour is the target. FAISS normalises at index time regardless. | all |
+| 7 | Test base rate not printed. Not needed: the benchmark is the 66.7% break-even precision from the 1:2 payoff, not the empirical base rate. | all |
+| 8 | `RATIO_CUTOFF` varies from 1 to 9, producing banks from 395 to 343,290 rows. Empirical: high cutoff = strong behavioural separation from class 0. Bank size is a consequence, not a target. | all FAISS cells |
 
 ---
 
@@ -504,9 +510,9 @@ Base rate (train up-first fraction): **0.683** (BTC 0.5/1), **0.683** (ETH 1/2),
 1. Title + one-line thesis (keep existing)
 2. The Core Insight (keep existing)
 3. Why the 1:2 Ratio Matters (keep existing)
-4. What the Pipeline Actually Does — replace with sections 1-2 here
-5. **Embedding Creation** — sections 2-7 here, with the diagrams
-6. **Two Decision Heads** — section 8 here
-7. **Results** — section 10 here
-8. **Known Gaps** — section 11 here
+4. What the Pipeline Actually Does: replace with sections 1-2 here
+5. **Embedding Creation**: sections 2-7 here, with the diagrams
+6. **Two Decision Heads**: section 8 here
+7. **Results**: section 10 here
+8. **Known Gaps**: section 11 here
 9. Philosophy in One Sentence (keep existing)
