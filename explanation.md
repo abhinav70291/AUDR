@@ -144,7 +144,7 @@ value `x_t` is deliberately excluded from its own baseline, so the deviation
 `x_t - mu` is measured against history only.
 
 $$
-s_{w,d}(t) = \mathrm{sigmoid}\left(\mathrm{clamp}\left(\frac{x_{t,d} - \mu_{w,d}(t)}{T_{w,d}(t)},\ -20,\ +20\right)\right)
+s_{w,d}(t) = \mathrm{sigmoid}\left(\mathrm{clamp}\left(\frac{x_{t,d} - \mu_{w,d}(t)}{T_{w,d}(t)}, -20, +20\right)\right)
 $$
 
 ### Why prefix sums matter
@@ -176,7 +176,7 @@ The temperature is **not a constant**. It is the anchor's own rolling standard
 deviation, scaled by a tunable `tau`:
 
 $$
-T_{w,d}(t) = \max\left(\tau \cdot \sigma_{w,d}(t),\ \varepsilon\right),
+T_{w,d}(t) = \max\left(\tau \cdot \sigma_{w,d}(t), \varepsilon\right),
 \qquad \varepsilon = 10^{-6}
 $$
 
@@ -346,7 +346,7 @@ flowchart LR
 ```
 
 $$
-z(t) = \left[\ e_{w_1,\cdot}(t) \quad \Vert \quad e_{w_2,\cdot}(t) \quad \Vert \quad \cdots \quad \Vert \quad e_{w_K,\cdot}(t)\ \right]
+z(t) = \left[ e_{w_1,\cdot}(t) \quad \Vert \quad e_{w_2,\cdot}(t) \quad \Vert \quad \cdots \quad \Vert \quad e_{w_K,\cdot}(t) \right]
 $$
 
 ### What the final vector means
@@ -411,7 +411,7 @@ flowchart TB
 ## 9. Notebook inventory
 
 | Notebook | Symbol | Up | Down | Ratio | Heads |
-|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | `BTCUSDT _up_0.5% _down_-1%.ipynb` | BTCUSDT | +0.5% | -1.0% | 1:2 | MLP + FAISS |
 | `BTCUSDT _up_1% _down_-2%.ipynb` | BTCUSDT | +1.0% | -2.0% | 1:2 | FAISS only |
 | `BTCUSDT _up_2% _down_-4%.ipynb` | BTCUSDT | +2.0% | -4.0% | 1:2 | FAISS only |
@@ -445,7 +445,7 @@ taken / total test minutes`. The test split has 116,640 minutes, so a coverage
 of 0.20 means roughly 23,300 trades.
 
 | Notebook | FAISS test prec | FAISS test cov | FAISS trades | MLP test prec | MLP test cov | MLP trades | Winner |
-|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|
 | BTC 0.5 / -1 | 0.7035 | 0.1664 | 19,664 | **0.7800** | 0.1974 | 23,329 | MLP |
 | BTC 1 / -2 | 0.7388 | 0.1826 | 21,575 | not run | not run | not run | FAISS only |
 | BTC 2 / -4 | **0.8429** | 0.1680 | 19,845 | not run | not run | not run | FAISS only |

@@ -78,18 +78,18 @@ refuses to do that. It reduces the problem to pure **detection**:
    first-passage problem** (two-sided exit problem / competing-risks problem):
    a price process $X_t$ starts at $X_0$ between a lower barrier $a < X_0$ and an
    upper barrier $b > X_0$, and the first exit time is
-   $\tau = \inf\{t : X_t \notin (a, b)\}$. The outcome is which barrier is hit
+   $\tau = \inf\left(t : X_t \notin (a, b)\right)$. The outcome is which barrier is hit
    first, $X_\tau = b$ or $X_\tau = a$. In discrete form this is the classic
    **gambler's ruin** problem: a random walk between two absorbing boundaries.
    For a driftless martingale, optional stopping gives the hitting probability
    directly:
 
    $$
-   P(\mathrm{upper\ first}) = \frac{X_0 - a}{b - a}
+   P(\mathrm{upper-first}) = \frac{X_0 - a}{b - a}
    $$
 
    For barriers at `+1% / −2%` the distances are 1 and 2, so
-   $P(\text{upper first}) = 2/3 \approx 66.7\%$: the theoretical first-passage
+   $P(\mathrm{upper-first}) = 2/3 \approx 66.7%$: the theoretical first-passage
    probability, not an empirical estimate.
 3. Because the barriers are asymmetric: the upside target is half the size of the
    downside risk: the unconditional probability of hitting the upper barrier first
@@ -112,7 +112,7 @@ unit when the upper barrier wins and loses `2` units when the lower barrier wins
 Net profit is positive only when wins outnumber losses by more than 2:1:
 
 $$
-p \cdot 1 - (1 - p) \cdot 2 > 0 \quad\Longrightarrow\quad p > \frac{2}{3} \approx 66.7\%
+p \cdot 1 - (1 - p) \cdot 2 > 0 \quad\Longrightarrow\quad p > \frac{2}{3} \approx 66.7%
 $$
 
 So for any 1:2 barrier pair, **66.7% precision is the floor**: below it the
@@ -198,7 +198,7 @@ For each anchor window `w` (a lookback in minutes) and each feature `d`, compute
 rolling mean and standard deviation, then squash the deviation through a sigmoid:
 
 $$
-s_{w,d}(t) = \mathrm{sigmoid}\left(\mathrm{clamp}\left(\frac{x_{t,d} - \mu_{w,d}(t)}{T_{w,d}(t)},\ -20,\ +20\right)\right)
+s_{w,d}(t) = \mathrm{sigmoid}\left(\mathrm{clamp}\left(\frac{x_{t,d} - \mu_{w,d}(t)}{T_{w,d}(t)}, -20, +20\right)\right)
 $$
 
 Rolling moments are computed with **prefix sums**: two `cumsum` passes per feature
@@ -216,7 +216,7 @@ The temperature is **not a constant**. It is the anchor's own rolling standard
 deviation, scaled by a tunable `τ`:
 
 $$
-T_{w,d}(t) = \max\left(\tau \cdot \sigma_{w,d}(t),\ \varepsilon\right),
+T_{w,d}(t) = \max\left(\tau \cdot \sigma_{w,d}(t), \varepsilon\right),
 \qquad \varepsilon = 10^{-6}
 $$
 
@@ -258,7 +258,7 @@ lookback horizons at once. The exact horizons differ per notebook: BTC uses
 `0.25 → 7` days, ETH `0.25 → 45` days, SOL a geometric grid up to 45–60 days.
 
 $$
-z(t) = \left[\ e_{w_1,\cdot}(t) \quad \Vert \quad \cdots \quad \Vert \quad e_{w_K,\cdot}(t)\ \right] \in \mathbb{R}^{K \cdot P}
+z(t) = \left[ e_{w_1,\cdot}(t) \quad \Vert \quad \cdots \quad \Vert \quad e_{w_K,\cdot}(t) \right] \in \mathbb{R}^{K \cdot P}
 $$
 
 Two minutes are "similar" if their extremeness profiles are similar **at every
