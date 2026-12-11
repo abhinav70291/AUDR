@@ -59,7 +59,7 @@ If yes, there is a candidate entry. If not, the system does nothing: **avoidance
 is the default state, not a failure mode.
 
 **Where to start.** For a bird's-eye view of the whole pipeline, read two
-notebooks: `BTCUSDT _up_2% _down_-4%.ipynb` for the FAISS retrieval path on its
+notebooks in [`notebooks/`](./notebooks): `BTCUSDT _up_2% _down_-4%.ipynb` for the FAISS retrieval path on its
 own (it has no MLP section, so the embedding → bank → retrieval flow is
 uncluttered), and `SOLUSDT _up_1% _down_-2%.ipynb` for both heads together
 (FAISS retrieval and MLP regression on the same embedding). Together they cover
@@ -435,13 +435,14 @@ not tradeable at that operating point.
 
 ```
 AUDR/
-├── BTCUSDT _up_0.5% _down_-1%.ipynb
-├── BTCUSDT _up_1%   _down_-2%.ipynb
-├── BTCUSDT _up_2%   _down_-4%.ipynb
-├── ETHUSDT _up_1%   _down_-2%.ipynb
-├── ETHUSDT _up_2%   _down_-4%.ipynb
-├── SOLUSDT _up_1%   _down_-2%.ipynb
-├── SOLUSDT _up_2%   _down_-4%.ipynb
+├── notebooks/
+│   ├── BTCUSDT _up_0.5% _down_-1%.ipynb
+│   ├── BTCUSDT _up_1%   _down_-2%.ipynb
+│   ├── BTCUSDT _up_2%   _down_-4%.ipynb
+│   ├── ETHUSDT _up_1%   _down_-2%.ipynb
+│   ├── ETHUSDT _up_2%   _down_-4%.ipynb
+│   ├── SOLUSDT _up_1%   _down_-2%.ipynb
+│   └── SOLUSDT _up_2%   _down_-4%.ipynb
 ├── README.md
 ├── explanation.md
 ├── CITATION.cff

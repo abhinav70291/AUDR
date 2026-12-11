@@ -412,13 +412,13 @@ flowchart TB
 
 | Notebook | Symbol | Up | Down | Ratio | Heads |
 |---|---|---|---|---|---|
-| `BTCUSDT _up_0.5% _down_-1%.ipynb` | BTCUSDT | +0.5% | -1.0% | 1:2 | MLP + FAISS |
-| `BTCUSDT _up_1% _down_-2%.ipynb` | BTCUSDT | +1.0% | -2.0% | 1:2 | FAISS only |
-| `BTCUSDT _up_2% _down_-4%.ipynb` | BTCUSDT | +2.0% | -4.0% | 1:2 | FAISS only |
-| `ETHUSDT _up_1% _down_-2%.ipynb` | ETHUSDT | +1.0% | -2.0% | 1:2 | MLP + FAISS |
-| `ETHUSDT _up_2% _down_-4%.ipynb` | ETHUSDT | +2.0% | -4.0% | 1:2 | MLP + FAISS |
-| `SOLUSDT _up_1% _down_-2%.ipynb` | SOLUSDT | +1.0% | -2.0% | 1:2 | MLP + FAISS |
-| `SOLUSDT _up_2% _down_-4%.ipynb` | SOLUSDT | +2.0% | -4.0% | 1:2 | MLP + FAISS |
+| `notebooks/BTCUSDT _up_0.5% _down_-1%.ipynb` | BTCUSDT | +0.5% | -1.0% | 1:2 | MLP + FAISS |
+| `notebooks/BTCUSDT _up_1% _down_-2%.ipynb` | BTCUSDT | +1.0% | -2.0% | 1:2 | FAISS only |
+| `notebooks/BTCUSDT _up_2% _down_-4%.ipynb` | BTCUSDT | +2.0% | -4.0% | 1:2 | FAISS only |
+| `notebooks/ETHUSDT _up_1% _down_-2%.ipynb` | ETHUSDT | +1.0% | -2.0% | 1:2 | MLP + FAISS |
+| `notebooks/ETHUSDT _up_2% _down_-4%.ipynb` | ETHUSDT | +2.0% | -4.0% | 1:2 | MLP + FAISS |
+| `notebooks/SOLUSDT _up_1% _down_-2%.ipynb` | SOLUSDT | +1.0% | -2.0% | 1:2 | MLP + FAISS |
+| `notebooks/SOLUSDT _up_2% _down_-4%.ipynb` | SOLUSDT | +2.0% | -4.0% | 1:2 | MLP + FAISS |
 
 Data: 1-minute OHLCV + taker flow, 2025-05-20 to 2026-10-22 (~520 days, ~586k
 train rows). Public dataset:
@@ -514,10 +514,10 @@ benchmark is the 66.7% break-even precision implied by the 1:2 payoff: see
 
 | # | Issue | Where |
 |---|---|---|
-| 1 | BTC 1/2 and BTC 2/4 have **no MLP section**: FAISS only, and FAISS alone carries those notebooks. | `BTCUSDT _up_1%`, `BTCUSDT _up_2%` |
-| 2 | BTC 0.5/1 bank mask uses `y_ratio_train < RATIO_CUTOFF`; all other notebooks use `>`. Deliberate exploration: the high-ratio bank did not generalise val → test, so the low-ratio slice was tried. Still class-1 rows. | `BTCUSDT _up_0.5%` cell 22 |
+| 1 | BTC 1/2 and BTC 2/4 have **no MLP section**: FAISS only, and FAISS alone carries those notebooks. | `notebooks/BTCUSDT _up_1%`, `BTCUSDT _up_2%` |
+| 2 | BTC 0.5/1 bank mask uses `y_ratio_train < RATIO_CUTOFF`; all other notebooks use `>`. Deliberate exploration: the high-ratio bank did not generalise val → test, so the low-ratio slice was tried. Still class-1 rows. | `notebooks/BTCUSDT _up_0.5%` cell 22 |
 | 3 | `MAX_ITER` is small (2–50), every MLP emits `ConvergenceWarning`. Deliberate: more iterations overfit and generalise worse. | all MLP cells |
-| 4 | SOL 1/2 FAISS collapses to 0.00 test precision at 1-2% val distance. Read as evidence, not noise: the embedding does not generalise for that pair, or the later period's regime changed drastically. Regime change is specific to the barrier pair. | `SOLUSDT _up_1%` cell 22 |
+| 4 | SOL 1/2 FAISS collapses to 0.00 test precision at 1-2% val distance. Read as evidence, not noise: the embedding does not generalise for that pair, or the later period's regime changed drastically. Regime change is specific to the barrier pair. | `notebooks/SOLUSDT _up_1%` cell 22 |
 | 5 | `TEMP_SCALE` and `PAST_DAYS` are empirical per-notebook choices, not swept. Small temperature = noisy, large = smooth; smoothing helps both FAISS and MLP until signal is smoothed away. Anchor grids are a starting setup. | all embedding cells |
 | 6 | `L2_NORM = False` in the embedding builder. Experimental: not required for the MLP, but helps when directional behaviour is the target. FAISS normalises at index time regardless. | all |
 | 7 | Test base rate not printed. Not needed: the benchmark is the 66.7% break-even precision from the 1:2 payoff, not the empirical base rate. | all |
