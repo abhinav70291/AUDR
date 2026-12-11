@@ -180,6 +180,39 @@ flowchart LR
 | Decision head | FAISS retrieval **or** MLP regression |
 | Threshold sweep | Val-derived cutoff applied to test |
 
+### Target creation: the 30-day lookahead
+
+Labels are built before any modelling, from the raw klines alone. For each
+minute `t` with close `c_t`, two barrier levels are set relative to that close:
+an upper level `c_t × (1 + up/100)` and a lower level `c_t × (1 + down/100)`,
+where `up` and `down` are the notebook's barrier pair (for example `+1% / −2%`).
+
+The race is then resolved by scanning forward up to **43,200 minutes**
+(`1440 × 30`: 30 days of 1-minute bars):
+
+- `up_hit` is the offset of the first later minute whose **high** reaches the
+  upper level.
+- `down_hit` is the offset of the first later minute whose **low** reaches the
+  lower level.
+- The scan stops as soon as both barriers have been touched, or when the
+  30-day window ends. A barrier never touched within the window stays at
+  `−1` (unresolved).
+
+The binary label follows directly: `y = 1` when the upper barrier is touched
+first (`up_hit < down_hit`, or `down_hit` unresolved), and `y = 0` otherwise.
+The two hit times are also kept as continuous targets: the MLP regresses on
+`log((down_hit + 1) / (up_hit + 1))`, and the FAISS bank is built from class-1
+rows whose hit-time ratio clears `RATIO_CUTOFF`.
+
+Two consequences of the fixed 30-day window:
+
+- **Unresolved minutes are still labelled.** If only one barrier is touched
+  within 30 days, that barrier wins by default. If neither is touched, the
+  label is `0`.
+- **The test split is trimmed by the same 43,200 rows.** Minutes in the last
+  30 days of the dataset cannot have their race resolved, so they are dropped
+  from test evaluation rather than scored on incomplete outcomes.
+
 ---
 
 ## Embedding creation

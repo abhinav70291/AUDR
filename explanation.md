@@ -423,6 +423,16 @@ flowchart TB
 Data: 1-minute OHLCV + taker flow, 2025-05-20 to 2026-10-22 (~520 days, ~586k
 train rows).
 
+Target creation: for each minute, barrier levels are set relative to that
+minute's close (`close × (1 + up/100)` and `close × (1 + down/100)`), then the
+next 43,200 minutes (`1440 × 30`, a 30-day lookahead) are scanned: `up_hit` is
+the offset of the first later high reaching the upper level, `down_hit` the
+offset of the first later low reaching the lower level. The scan stops when
+both barriers are touched or the window ends; an untouched barrier stays at
+`−1`. The label is `1` when the upper barrier is touched first (or the lower
+never is), else `0`. See "Target creation: the 30-day lookahead" in
+[README.md](./README.md) for the full description.
+
 Split (fixed, time-ordered, no shuffling):
 
 | Split | Window | Rows |
