@@ -351,6 +351,34 @@ of 0.20 means roughly 23,300 trades. Precision is the share of those trades
 that resolved up-first. Both are reported below: coverage as a fraction, and
 the underlying trade count.
 
+### Why precision under coverage, not accuracy or F1
+
+AUDR is a detector, not a classifier, and detection problems are scored
+differently. The system is allowed to abstain on almost every minute: acting
+on 1% of minutes is a valid operating point, acting on 0% is the default. That
+single fact decides the metric.
+
+- **Accuracy is meaningless here.** Accuracy averages over all minutes,
+  including the 80–99% the detector deliberately ignores. A detector that
+  never fires scores the base rate (~68%) on accuracy while doing nothing.
+  Accuracy rewards abstention, which is the opposite of what is being measured.
+- **Recall and F1 punish abstention.** Both assume every positive instance
+  should be caught. But missed opportunities cost nothing: there is no penalty
+  for skipping a minute, only for entering a bad trade. F1 optimizes a
+  tradeoff the strategy does not face.
+- **Precision is the only term in the payoff.** Expected profit per trade is
+  `p × (+1) − (1 − p) × 2`, a function of precision alone. Coverage then sets
+  how many times that expectation is collected. So the honest report is a
+  curve, not a number: precision as a function of coverage, read at the
+  operating point where coverage is high enough to trade and precision is
+  still clear of the 66.7% floor.
+- **Coverage is the abstention dial.** Sweeping the threshold trades precision
+  against coverage directly. Reporting one without the other hides the only
+  decision the operator actually controls.
+
+That is why every result in this repository is precision at a stated coverage,
+and why no accuracy, F1, or AUC figure appears anywhere.
+
 | Notebook | FAISS prec | FAISS cov | FAISS trades | MLP prec | MLP cov | MLP trades | Winner |
 |---|---|---|---|---|---|---|---|
 | BTC 0.5 / −1 | 0.7035 | 0.1664 | 19,664 | **0.7800** | 0.1974 | 23,329 | MLP |

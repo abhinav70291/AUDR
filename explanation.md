@@ -454,6 +454,13 @@ Coverage is the share of test minutes the detector acts on: `coverage = trades
 taken / total test minutes`. The test split has 116,640 minutes, so a coverage
 of 0.20 means roughly 23,300 trades.
 
+Why precision under coverage, not accuracy or F1: AUDR is a detector that may
+abstain on almost every minute, so accuracy (which rewards never firing) and
+recall/F1 (which punish missed opportunities that cost nothing) both measure
+the wrong thing. Expected profit per trade depends on precision alone, with
+coverage setting how often that expectation is collected. See "Why precision
+under coverage, not accuracy or F1" in [README.md](./README.md).
+
 | Notebook | FAISS test prec | FAISS test cov | FAISS trades | MLP test prec | MLP test cov | MLP trades | Winner |
 |---|---|---|---|---|---|---|---|
 | BTC 0.5 / -1 | 0.7035 | 0.1664 | 19,664 | **0.7800** | 0.1974 | 23,329 | MLP |
