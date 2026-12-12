@@ -525,14 +525,3 @@ benchmark is the 66.7% break-even precision implied by the 1:2 payoff: see
 
 ---
 
-## 12. Suggested README structure
-
-1. Title + one-line thesis (keep existing)
-2. The Core Insight (keep existing)
-3. Why the 1:2 Ratio Matters (keep existing)
-4. What the Pipeline Actually Does: replace with sections 1-2 here
-5. **Embedding Creation**: sections 2-7 here, with the diagrams
-6. **Two Decision Heads**: section 8 here
-7. **Results**: section 10 here
-8. **Known Gaps**: section 11 here
-9. Philosophy in One Sentence (keep existing)
