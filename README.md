@@ -400,13 +400,13 @@ and why no accuracy, F1, or AUC figure appears anywhere.
 
 | Notebook | FAISS prec | FAISS cov | FAISS trades | MLP prec | MLP cov | MLP trades | Winner |
 |---|---|---|---|---|---|---|---|
-| BTC 0.5 / −1 | 0.7035 | 0.1664 | 19,664 | **0.7800** | 0.1974 | 23,329 | MLP |
-| BTC 1 / −2 | 0.7388 | 0.1826 | 21,575 | not run | not run | not run | FAISS only |
-| BTC 2 / −4 | **0.8429** | 0.1680 | 19,845 | not run | not run | not run | FAISS only |
-| ETH 1 / −2 | 0.6385 | 0.0978 | 11,403 | **0.7161** | 0.4031 | 47,014 | MLP |
-| ETH 2 / −4 | **0.8108** | 0.0849 | 9,901 | 0.7884 | 0.3697 | 43,126 | FAISS prec / MLP cov |
-| SOL 1 / −2 | 0.7280 | 0.0740 | 8,631 | **0.7662** | 0.2949 | 34,393 | MLP |
-| SOL 2 / −4 | **0.9716** | 0.0618 | 7,210 | 0.7784 | 0.3012 | 35,132 | FAISS prec / MLP cov |
+| [BTC 0.5 / −1](./notebooks/BTCUSDT%20_up_0.5%25%20_down_-1%25.ipynb) | 0.7035 | 0.1664 | 19,664 | **0.7800** | 0.1974 | 23,329 | MLP |
+| [BTC 1 / −2](./notebooks/BTCUSDT%20_up_1%25%20_down_-2%25.ipynb) | 0.7388 | 0.1826 | 21,575 | not run | not run | not run | FAISS only |
+| [BTC 2 / −4](./notebooks/BTCUSDT%20_up_2%25%20_down_-4%25.ipynb) | **0.8429** | 0.1680 | 19,845 | not run | not run | not run | FAISS only |
+| [ETH 1 / −2](./notebooks/ETHUSDT%20_up_1%25%20_down_-2%25.ipynb) | 0.6385 | 0.0978 | 11,403 | **0.7161** | 0.4031 | 47,014 | MLP |
+| [ETH 2 / −4](./notebooks/ETHUSDT%20_up_2%25%20_down_-4%25.ipynb) | **0.8108** | 0.0849 | 9,901 | 0.7884 | 0.3697 | 43,126 | FAISS prec / MLP cov |
+| [SOL 1 / −2](./notebooks/SOLUSDT%20_up_1%25%20_down_-2%25.ipynb) | 0.7280 | 0.0740 | 8,631 | **0.7662** | 0.2949 | 34,393 | MLP |
+| [SOL 2 / −4](./notebooks/SOLUSDT%20_up_2%25%20_down_-4%25.ipynb) | **0.9716** | 0.0618 | 7,210 | 0.7784 | 0.3012 | 35,132 | FAISS prec / MLP cov |
 
 Base rate (train up-first fraction): **0.683** BTC 0.5/1 · **0.683** ETH 1/2 ·
 **0.680** ETH 2/4 · **0.686** SOL 1/2 · **0.696** SOL 2/4. The operative threshold
